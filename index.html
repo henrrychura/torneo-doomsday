@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torneo Gamer - DOOMSDAY</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gaming: {
+                            base: '#060a07',
+                            card: '#0d1710',
+                            cardHover: '#132418',
+                            border: '#1b3823',
+                            neon: '#00ff75',
+                            neonHover: '#00cc5e',
+                            darkGreen: '#042713'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060a07;
+            color: #e2e8f0;
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(0, 255, 117, 0.35);
+        }
+        .bracket-slot {
+            transition: all 0.2s ease;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060a07;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1b3823;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00ff75;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-gaming-neon selection:text-black">
+
+    <!-- NAV BAR -->
+    <nav class="border-b border-gaming-border bg-gaming-base/90 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gaming-neon text-black p-2 rounded-xl font-black text-xl">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <span class="font-black text-xl tracking-wider text-white">TORNEO<span class="text-gaming-neon">DOOMSDAY</span></span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="#bracket" class="text-xs font-bold hover:text-gaming-neon transition hidden sm:inline-block uppercase tracking-wider">Brackets</a>
+                <a href="#inscritos" class="text-xs font-bold hover:text-gaming-neon transition hidden sm:inline-block uppercase tracking-wider">Inscritos</a>
+                <button onclick="openAdminModal()" class="bg-gaming-card border border-gaming-border hover:border-gaming-neon text-xs px-3.5 py-2 rounded-xl text-gray-200 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-gaming-neon"></i> <span id="navAdminLabel">Modo Admin</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 space-y-12 w-full">
+
+        <!-- HERO BANNER -->
+        <section id="heroSection" class="relative overflow-hidden rounded-3xl border border-gaming-border bg-gaming-card min-h-[320px] flex items-center justify-center p-6 md:p-12 text-center bg-cover bg-center transition-all duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-gaming-base via-gaming-base/80 to-gaming-darkGreen/60"></div>
+
+            <div class="relative z-10 max-w-3xl mx-auto space-y-5">
+                <div class="inline-flex items-center gap-2 bg-gaming-neon/10 border border-gaming-neon/40 text-gaming-neon text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest neon-glow">
+                    <span class="w-2 h-2 rounded-full bg-gaming-neon animate-ping"></span> Inscripciones Abiertas
+                </div>
+
+                <h1 id="heroTitleDisplay" class="text-3xl md:text-5xl font-black text-white tracking-tight uppercase">
+                    ¡TORNEO AVENGER DOOMSDAY!
+                </h1>
+
+                <p class="text-gray-300 text-sm md:text-base max-w-2xl mx-auto">
+                    Inscripción: <span class="text-gaming-neon font-bold text-lg">20 BS</span>. Compite en <span class="text-white font-bold">Mobile Legends</span> o <span class="text-white font-bold">Left 4 Dead</span> y gana boletos al cine.
+                </p>
+
+                <!-- BOTONES PREMIOS DIVIDIDOS POR TORNEO -->
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <button onclick="openPrizeModal('1st')" class="bg-gaming-base/90 hover:bg-yellow-500/10 border border-yellow-500/50 hover:border-yellow-400 p-4 rounded-2xl flex items-center gap-4 transition hover:scale-105 shadow-lg group text-left">
+                        <div class="w-12 h-12 rounded-xl bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-2xl group-hover:bg-yellow-500 group-hover:text-black transition">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-yellow-400 font-extrabold block">1er Lugar • Mobile Legends</span>
+                            <span class="text-sm font-bold text-white flex items-center gap-1">Ver Premio Boleto Cine <i class="fa-solid fa-chevron-right text-xs text-yellow-400"></i></span>
+                        </div>
+                    </button>
+
+                    <button onclick="openPrizeModal('2nd')" class="bg-gaming-base/90 hover:bg-slate-300/10 border border-slate-400/50 hover:border-slate-300 p-4 rounded-2xl flex items-center gap-4 transition hover:scale-105 shadow-lg group text-left">
+                        <div class="w-12 h-12 rounded-xl bg-slate-400/20 text-slate-300 flex items-center justify-center text-2xl group-hover:bg-slate-300 group-hover:text-black transition">
+                            <i class="fa-solid fa-medal"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest text-slate-300 font-extrabold block">2do Lugar • Left 4 Dead</span>
+                            <span class="text-sm font-bold text-white flex items-center gap-1">Ver Premio Boleto Cine <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i></span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE REGISTRO & COMPROBANTE YAPE -->
+        <section id="registro" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-7 bg-gaming-card p-6 md:p-8 rounded-3xl border border-gaming-border space-y-6">
+                <div class="border-b border-gaming-border pb-4">
+                    <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+                        <span class="bg-gaming-neon text-black text-xs w-6 h-6 rounded-full flex items-center justify-center font-black">1</span> 
+                        Inscríbete y Envía tu Comprobante
+                    </h2>
+                    <p class="text-xs text-gray-400 mt-1">Elige tu torneo, completa tus datos, realiza el pago de 20 BS por Yape y confirma tu cupo por WhatsApp.</p>
+                </div>
+
+                <form id="regForm" onsubmit="event.preventDefault(); submitRegistration();" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-300 mb-1">Torneo en el que Participas</label>
+                        <select id="playerGame" class="w-full bg-gaming-base border border-gaming-border rounded-xl py-3 px-4 text-white text-sm focus:outline-none focus:border-gaming-neon transition">
+                            <option value="Mobile Legends">Mobile Legends (Premio 1er Lugar)</option>
+                            <option value="Left 4 Dead">Left 4 Dead (Premio 2do Lugar)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-300 mb-1">Nombre Completo o Gamertag</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-gamepad absolute left-3.5 top-3.5 text-gray-500"></i>
+                            <input type="text" id="playerName" required placeholder="Ej. Carlos / MasterPro99" class="w-full bg-gaming-base border border-gaming-border rounded-xl py-3 pl-10 pr-4 text-white text-sm focus:outline-none focus:border-gaming-neon transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-300 mb-1">Número de WhatsApp (Tuyo)</label>
+                        <div class="relative">
+                            <i class="fa-brands fa-whatsapp absolute left-3.5 top-3.5 text-gray-500 text-lg"></i>
+                            <input type="tel" id="playerPhone" required placeholder="Ej. 76543210" class="w-full bg-gaming-base border border-gaming-border rounded-xl py-3 pl-10 pr-4 text-white text-sm focus:outline-none focus:border-gaming-neon transition">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-gaming-neon hover:bg-gaming-neonHover text-black font-extrabold py-4 px-6 rounded-xl transition flex items-center justify-center gap-3 shadow-lg neon-glow hover:scale-[1.01] text-base uppercase tracking-wider">
+                            <i class="fa-brands fa-whatsapp text-2xl"></i>
+                            Enviar Comprobante al WhatsApp
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="lg:col-span-5 bg-gaming-card p-6 md:p-8 rounded-3xl border border-gaming-border text-center space-y-4">
+                <span class="inline-block bg-gaming-darkGreen text-gaming-neon border border-gaming-neon/30 text-xs font-bold px-3 py-1 rounded-full uppercase">
+                    Costo: 20 BS
+                </span>
+                <h3 class="text-lg font-extrabold text-white">Escanea el Código QR Yape</h3>
+
+                <div class="relative max-w-[240px] mx-auto bg-white p-3 rounded-2xl border-4 border-gaming-neon/40 shadow-2xl">
+                    <img id="qrDisplayImg" src="https://placehold.co/400x400/0d1710/00ff75?text=QR+YAPE+20+BS" alt="QR Yape" class="w-full h-auto rounded-lg object-cover">
+                </div>
+
+                <p class="text-xs text-gray-400">
+                    Toma la captura de tu Yape realizado y presiona el botón para enviarlo directo al organizador.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE BRACKETS SIMÉTRICOS (MOBILE LEGENDS & LEFT 4 DEAD) -->
+        <section id="bracket" class="space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-gaming-border pb-4">
+                <div>
+                    <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-gaming-neon"></i> Tablas de Enfrentamientos (Brackets)
+                    </h2>
+                    <p class="text-xs text-gray-400">tabla de Clasificatoria</p>
+                </div>
+
+                <!-- SELECTOR DE TORNEO PARA EL BRACKET -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="tab-ml" onclick="switchBracketTab('ml')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-gaming-neon text-black transition">
+                        <i class="fa-solid fa-shield"></i> Mobile Legends
+                    </button>
+                    <button id="tab-l4d" onclick="switchBracketTab('l4d')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-gaming-card border border-gaming-border text-gray-300 hover:border-gaming-neon transition">
+                        <i class="fa-solid fa-biohazard"></i> Left 4 Dead
+                    </button>
+
+                    <!-- CONTROLES ADMIN DEL BRACKET ACTIVO -->
+                    <div id="bracketAdminControls" class="hidden flex items-center gap-2 ml-1">
+                        <button onclick="addBracketRound()" class="bg-gaming-neon hover:bg-gaming-neonHover text-black text-xs font-black px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow">
+                            <i class="fa-solid fa-plus"></i> Añadir Enfrentamiento (+Ronda)
+                        </button>
+                        <button onclick="removeBracketRound()" class="bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-700/50 text-xs font-bold px-3 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-minus"></i> Reducir
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-gaming-base/70 border border-gaming-border/70 px-4 py-2.5 rounded-2xl text-xs">
+                <span class="text-gray-400">Viendo bracket de:</span>
+                <span id="activeBracketLabel" class="font-black text-gaming-neon uppercase tracking-wider">Mobile Legends</span>
+            </div>
+
+            <!-- CONTENEDOR BRACKET -->
+            <div class="bg-gaming-card border border-gaming-border rounded-3xl p-4 md:p-8 overflow-x-auto">
+                <div id="bracketDynamicContainer" class="flex gap-6 items-center py-4 min-w-max justify-center">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+        <!-- LISTA DE INSCRITOS -->
+        <section id="inscritos" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gaming-border pb-4">
+                <div>
+                    <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-users text-gaming-neon"></i> Lista de Participantes
+                    </h2>
+                    <p class="text-xs text-gray-400">Inscripciones registradas y validadas por el organizador.</p>
+                </div>
+                <div class="bg-gaming-card border border-gaming-border px-4 py-2 rounded-xl text-xs font-bold text-gray-300 flex items-center gap-2">
+                    <span>Total Inscritos:</span>
+                    <span id="playerCountBadge" class="bg-gaming-neon text-black px-2.5 py-0.5 rounded-full text-xs font-black">0</span>
+                </div>
+            </div>
+
+            <div class="bg-gaming-card rounded-3xl border border-gaming-border overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gaming-border bg-gaming-base/70 text-[11px] text-gray-400 uppercase tracking-wider">
+                                <th class="p-4">#</th>
+                                <th class="p-4">Jugador / Gamertag</th>
+                                <th class="p-4">Torneo</th>
+                                <th class="p-4">WhatsApp</th>
+                                <th class="p-4">Estado de Pago</th>
+                                <th class="p-4 text-right admin-only hidden">Acción (Admin)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playersTableBody" class="divide-y divide-gaming-border/50 text-sm">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyPlayersMsg" class="p-8 text-center text-gray-500 text-xs">
+                    No hay participantes registrados aún.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-gaming-border bg-gaming-base py-6 text-center text-xs text-gray-500 mt-12">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-bold text-gray-400">Torneo Gamer — Mobile Legends & Left 4 Dead • Boletos al Cine 🎟️</p>
+        </div>
+    </footer>
+
+    <!-- MODAL PREMIOS -->
+    <div id="prizeModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-gaming-card border border-gaming-border w-full max-w-md rounded-3xl p-6 space-y-4 relative">
+            <button onclick="closePrizeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+
+            <div class="text-center space-y-2">
+                <div id="prizeModalIcon" class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl"></div>
+                <h3 id="prizeModalTitle" class="text-xl font-black text-white">Detalle del Premio</h3>
+            </div>
+
+            <div class="bg-gaming-base border border-gaming-border p-4 rounded-2xl">
+                <p id="prizeModalContent" class="text-sm text-gray-300 leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <button onclick="closePrizeModal()" class="w-full bg-gaming-neon text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-wider">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN -->
+    <div id="adminModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-gaming-card border border-gaming-border w-full max-w-lg rounded-3xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-gaming-border pb-3">
+                <h3 class="font-black text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-gaming-neon"></i> Panel de Administración
+                </h3>
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div id="adminLoginForm" class="space-y-4">
+                <p class="text-xs text-gray-300">Ingresa la clave de administrador (Clave:<b class="text-gaming-neon"></b>):</p>
+                <div>
+                    <input type="password" id="adminPassInput" value="1234" placeholder="Contraseña Admin" class="w-full bg-gaming-base border border-gaming-border rounded-xl p-3 text-white text-sm focus:outline-none focus:border-gaming-neon">
+                </div>
+                <button onclick="loginAdmin()" class="w-full bg-gaming-neon hover:bg-gaming-neonHover text-black font-extrabold py-3 rounded-xl text-xs uppercase tracking-wider transition">
+                    Ingresar como Admin
+                </button>
+            </div>
+
+            <div id="adminControls" class="hidden space-y-5">
+                <div class="p-3 bg-gaming-darkGreen border border-gaming-neon/40 rounded-xl text-xs text-gaming-neon flex items-center justify-between">
+                    <span><i class="fa-solid fa-circle-check"></i> Modo Admin Activo</span>
+                    <button onclick="logoutAdmin()" class="text-[10px] text-red-400 font-bold uppercase underline">Cerrar Sesión</button>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase text-gray-400">1. Ajustes Principales</h4>
+                    <div>
+                        <label class="block text-[11px] text-gray-300 mb-1">WhatsApp del Organizador (ej. 59176543210)</label>
+                        <input type="text" id="cfgWhatsapp" class="w-full bg-gaming-base border border-gaming-border rounded-lg p-2.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-300 mb-1">URL Foto de Poster/Fondo</label>
+                        <input type="text" id="cfgHeroBg" placeholder="https://..." class="w-full bg-gaming-base border border-gaming-border rounded-lg p-2.5 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-300 mb-1">URL Foto Código QR de Yape</label>
+                        <input type="text" id="cfgQrImg" placeholder="https://..." class="w-full bg-gaming-base border border-gaming-border rounded-lg p-2.5 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-3 border-t border-gaming-border">
+                    <h4 class="text-xs font-extrabold uppercase text-gray-400">2. Detalle de Premios</h4>
+                    <div>
+                        <label class="block text-[11px] text-yellow-400 mb-1">Premio 1er Lugar (Mobile Legends)</label>
+                        <textarea id="cfgPrize1" rows="2" class="w-full bg-gaming-base border border-gaming-border rounded-lg p-2.5 text-xs text-white"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Premio 2do Lugar (Left 4 Dead)</label>
+                        <textarea id="cfgPrize2" rows="2" class="w-full bg-gaming-base border border-gaming-border rounded-lg p-2.5 text-xs text-white"></textarea>
+                    </div>
+                </div>
+
+                <button onclick="saveAdminSettings()" class="w-full bg-gaming-neon text-black font-black py-3 rounded-xl text-xs uppercase tracking-wider">
+                    Guardar Configuración
+                </button>
+
+                <div class="space-y-3 pt-3 border-t border-gaming-border">
+                    <h4 class="text-xs font-extrabold uppercase text-gray-400">3. Agregar Participante Manual</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="manualName" placeholder="Nombre/Nick" class="bg-gaming-base border border-gaming-border rounded-lg p-2 text-xs text-white">
+                        <input type="text" id="manualPhone" placeholder="WhatsApp" class="bg-gaming-base border border-gaming-border rounded-lg p-2 text-xs text-white">
+                        <select id="manualGame" class="bg-gaming-base border border-gaming-border rounded-lg p-2 text-xs text-white">
+                            <option value="Mobile Legends">Mobile Legends</option>
+                            <option value="Left 4 Dead">Left 4 Dead</option>
+                        </select>
+                    </div>
+                    <button onclick="addManualPlayer()" class="w-full bg-gaming-base border border-gaming-neon text-gaming-neon font-bold py-2 rounded-lg text-xs hover:bg-gaming-neon hover:text-black transition">
+                        + Agregar a la Lista
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT CORREGIDO -->
+    <script>
+        const firebaseConfig = {
+              apiKey: "AIzaSyCwzo5Q9ENwzlX-swuFimhfhjNNYMWNwDw",
+              authDomain: "doomsday-a8d67.firebaseapp.com",
+              projectId: "doomsday-a8d67",
+              storageBucket: "doomsday-a8d67.firebasestorage.app",
+              messagingSenderId: "557683139313",
+              appId: "1:557683139313:web:99ef0006351814dcefff50",
+              measurementId: "G-J784JRPHG6"
+            };
+
+        let db;
+        let isAdmin = false;
+        let activeBracketKey = 'ml';
+
+        let settings = {
+            whatsapp: "59170000000",
+            heroBg: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+            qrImg: "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=PagoTorneo20BS",
+            prize1: "1 Boleto de cine asignado al 1er Lugar del torneo de Mobile Legends.",
+            prize2: "1 Boleto de cine asignado al 2do Lugar del torneo de Left 4 Dead."
+        };
+
+        function createDefaultBracket(prefix) {
+            return {
+                leftRounds: [
+                    [
+                        { p1: `${prefix} A1`, p2: `${prefix} A2` },
+                        { p1: `${prefix} A3`, p2: `${prefix} A4` }
+                    ],
+                    [
+                        { p1: "Ganador M1", p2: "Ganador M2" }
+                    ]
+                ],
+                rightRounds: [
+                    [
+                        { p1: `${prefix} B1`, p2: `${prefix} B2` },
+                        { p1: `${prefix} B3`, p2: `${prefix} B4` }
+                    ],
+                    [
+                        { p1: "Ganador M3", p2: "Ganador M4" }
+                    ]
+                ],
+                final: { p1: "Finalista A", p2: "Finalista B" },
+                champion: "Por Definir"
+            };
+        }
+
+        let players = [];
+
+        let bracketsByGame = {
+            ml: createDefaultBracket("ML"),
+            l4d: createDefaultBracket("L4D")
+        };
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+        } catch(e) {}
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applySettings();
+            initRealtime();
+        });
+
+        function initRealtime() {
+            if(!db) {
+                renderBracket();
+                renderPlayers();
+                return;
+            }
+
+            db.collection('tournament').doc('config').onSnapshot(doc => {
+                if(doc.exists) {
+                    settings = { ...settings, ...doc.data() };
+                    applySettings();
+                }
+            });
+
+            db.collection('participants').onSnapshot(snap => {
+                players = [];
+                snap.forEach(d => players.push({ id: d.id, ...d.data() }));
+                renderPlayers();
+            });
+
+            db.collection('tournament').doc('brackets').onSnapshot(doc => {
+                if(doc.exists) {
+                    const data = doc.data();
+                    if (data.bracketsByGame) {
+                        bracketsByGame.ml = data.bracketsByGame.ml || createDefaultBracket("ML");
+                        bracketsByGame.l4d = data.bracketsByGame.l4d || createDefaultBracket("L4D");
+                    } else if (data.bracketRounds) {
+                        bracketsByGame.ml = data.bracketRounds;
+                    }
+                }
+                renderBracket();
+            });
+        }
+
+        function applySettings() {
+            document.getElementById('heroSection').style.backgroundImage = `linear-gradient(to bottom, rgba(6,10,7,0.85), rgba(6,10,7,0.95)), url('${settings.heroBg}')`;
+            document.getElementById('qrDisplayImg').src = settings.qrImg;
+            document.getElementById('cfgWhatsapp').value = settings.whatsapp;
+            document.getElementById('cfgHeroBg').value = settings.heroBg;
+            document.getElementById('cfgQrImg').value = settings.qrImg;
+            document.getElementById('cfgPrize1').value = settings.prize1;
+            document.getElementById('cfgPrize2').value = settings.prize2;
+        }
+
+        function switchBracketTab(gameKey) {
+            activeBracketKey = gameKey;
+            const tabMl = document.getElementById('tab-ml');
+            const tabL4d = document.getElementById('tab-l4d');
+            const label = document.getElementById('activeBracketLabel');
+
+            if (gameKey === 'ml') {
+                tabMl.className = "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-gaming-neon text-black transition";
+                tabL4d.className = "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-gaming-card border border-gaming-border text-gray-300 hover:border-gaming-neon transition";
+                label.innerText = "Mobile Legends";
+            } else {
+                tabL4d.className = "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-gaming-neon text-black transition";
+                tabMl.className = "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-gaming-card border border-gaming-border text-gray-300 hover:border-gaming-neon transition";
+                label.innerText = "Left 4 Dead";
+            }
+            renderBracket();
+        }
+
+        function getActiveBracket() {
+            return bracketsByGame[activeBracketKey];
+        }
+
+        // RENDERIZADO SIMÉTRICO APUNTANDO AL CENTRO
+        function renderBracket() {
+            const bracketRounds = getActiveBracket();
+            const container = document.getElementById('bracketDynamicContainer');
+            container.innerHTML = '';
+
+            const totalLeft = bracketRounds.leftRounds.length;
+            const totalRight = bracketRounds.rightRounds.length;
+
+            // 1. Rondas Izquierdas (de afuera hacia el centro)
+            for (let r = 0; r < totalLeft; r++) {
+                let colDiv = document.createElement('div');
+                colDiv.className = "space-y-4";
+                let roundTitle = r === totalLeft - 1 ? "Semifinal (Lado A)" : `Cuartos L-${r+1}`;
+                colDiv.innerHTML = `<div class="text-center text-[11px] font-bold uppercase text-gray-400 mb-2">${roundTitle}</div>`;
+
+                bracketRounds.leftRounds[r].forEach((m, idx) => {
+                    colDiv.appendChild(createMatchCard(`left_${r}_${idx}_p1`, m.p1, `left_${r}_${idx}_p2`, m.p2, r === totalLeft - 1));
+                });
+                container.appendChild(colDiv);
+            }
+
+            // 2. Centro: Gran Final & Campeón
+            let finalDiv = document.createElement('div');
+            finalDiv.className = "space-y-4 text-center px-2";
+            finalDiv.innerHTML = `
+                <div class="text-center text-[11px] font-bold uppercase text-yellow-400 mb-2 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-crown"></i> Gran Final
+                </div>
+                <div class="bg-gaming-base border-2 border-yellow-500/80 rounded-2xl p-3 space-y-2 shadow-2xl neon-glow w-48">
+                    <div onclick="editSlot('final_p1')" class="bracket-slot flex items-center justify-between bg-gaming-card px-3 py-2 rounded-xl text-xs text-white font-extrabold cursor-pointer hover:border-yellow-400 border border-transparent">
+                        <span class="truncate">${escapeHtml(bracketRounds.final.p1)}</span>
+                        ${isAdmin ? '<i class="fa-solid fa-pen text-[10px] text-gray-500"></i>' : ''}
+                    </div>
+                    <div class="text-[10px] font-black text-yellow-400">VS</div>
+                    <div onclick="editSlot('final_p2')" class="bracket-slot flex items-center justify-between bg-gaming-card px-3 py-2 rounded-xl text-xs text-white font-extrabold cursor-pointer hover:border-yellow-400 border border-transparent">
+                        <span class="truncate">${escapeHtml(bracketRounds.final.p2)}</span>
+                        ${isAdmin ? '<i class="fa-solid fa-pen text-[10px] text-gray-500"></i>' : ''}
+                    </div>
+                </div>
+                <div onclick="editSlot('champion')" class="mt-4 bg-yellow-500/10 border border-yellow-500/50 rounded-xl p-2.5 text-center cursor-pointer hover:border-yellow-400 transition">
+                    <span class="text-[10px] uppercase font-bold text-yellow-400 block">Campeón</span>
+                    <span class="text-sm font-black text-white">${escapeHtml(bracketRounds.champion)}</span>
+                </div>
+            `;
+            container.appendChild(finalDiv);
+
+            // 3. Rondas Derechas (de adentro hacia afuera apuntando a la Final)
+            for (let r = totalRight - 1; r >= 0; r--) {
+                let colDiv = document.createElement('div');
+                colDiv.className = "space-y-4";
+                let roundTitle = r === totalRight - 1 ? "Semifinal (Lado B)" : `Cuartos R-${r+1}`;
+                colDiv.innerHTML = `<div class="text-center text-[11px] font-bold uppercase text-gray-400 mb-2">${roundTitle}</div>`;
+
+                bracketRounds.rightRounds[r].forEach((m, idx) => {
+                    colDiv.appendChild(createMatchCard(`right_${r}_${idx}_p1`, m.p1, `right_${r}_${idx}_p2`, m.p2, r === totalRight - 1));
+                });
+                container.appendChild(colDiv);
+            }
+        }
+
+        function createMatchCard(key1, val1, key2, val2, isHighlight = false) {
+            let div = document.createElement('div');
+            div.className = `bg-gaming-base border ${isHighlight ? 'border-gaming-neon/40 shadow-lg' : 'border-gaming-border shadow'} rounded-xl p-2 space-y-1 w-44`;
+            div.innerHTML = `
+                <div onclick="editSlot('${key1}')" class="bracket-slot flex items-center justify-between bg-gaming-card px-2.5 py-1.5 rounded text-xs ${isHighlight ? 'text-gaming-neon font-bold' : 'text-white'} cursor-pointer hover:border-gaming-neon border border-transparent">
+                    <span class="truncate">${escapeHtml(val1)}</span>
+                    ${isAdmin ? '<i class="fa-solid fa-pen text-[10px] text-gray-500"></i>' : ''}
+                </div>
+                <div onclick="editSlot('${key2}')" class="bracket-slot flex items-center justify-between bg-gaming-card px-2.5 py-1.5 rounded text-xs ${isHighlight ? 'text-gaming-neon font-bold' : 'text-white'} cursor-pointer hover:border-gaming-neon border border-transparent">
+                    <span class="truncate">${escapeHtml(val2)}</span>
+                    ${isAdmin ? '<i class="fa-solid fa-pen text-[10px] text-gray-500"></i>' : ''}
+                </div>
+            `;
+            return div;
+        }
+
+        function addBracketRound() {
+            if(!isAdmin) return;
+            const bracketRounds = getActiveBracket();
+            let lastLeftLen = bracketRounds.leftRounds[0].length;
+            let newLeftMatches = [];
+            for(let i=0; i<lastLeftLen*2; i++) {
+                newLeftMatches.push({ p1: `Jugador A${i*2+1}`, p2: `Jugador A${i*2+2}` });
+            }
+            bracketRounds.leftRounds.unshift(newLeftMatches);
+
+            let lastRightLen = bracketRounds.rightRounds[0].length;
+            let newRightMatches = [];
+            for(let i=0; i<lastRightLen*2; i++) {
+                newRightMatches.push({ p1: `Jugador B${i*2+1}`, p2: `Jugador B${i*2+2}` });
+            }
+            bracketRounds.rightRounds.unshift(newRightMatches);
+
+            saveBracket();
+        }
+
+        function removeBracketRound() {
+            if(!isAdmin) return;
+            const bracketRounds = getActiveBracket();
+            if(bracketRounds.leftRounds.length > 1) {
+                bracketRounds.leftRounds.shift();
+                bracketRounds.rightRounds.shift();
+                saveBracket();
+            }
+        }
+
+        function editSlot(key) {
+            if (!isAdmin) return;
+            let currentVal = getBracketVal(key);
+            let val = prompt("Ingresa o modifica el nombre del Jugador:", currentVal);
+            if (val !== null && val.trim() !== "") {
+                setBracketVal(key, val.trim());
+                saveBracket();
+            }
+        }
+
+        function getBracketVal(key) {
+            const bracketRounds = getActiveBracket();
+            if (key.startsWith('left_')) {
+                let parts = key.split('_');
+                return bracketRounds.leftRounds[parseInt(parts[1])][parseInt(parts[2])][parts[3]];
+            }
+            if (key.startsWith('right_')) {
+                let parts = key.split('_');
+                return bracketRounds.rightRounds[parseInt(parts[1])][parseInt(parts[2])][parts[3]];
+            }
+            if (key === 'final_p1') return bracketRounds.final.p1;
+            if (key === 'final_p2') return bracketRounds.final.p2;
+            if (key === 'champion') return bracketRounds.champion;
+            return "";
+        }
+
+        function setBracketVal(key, val) {
+            const bracketRounds = getActiveBracket();
+            if (key.startsWith('left_')) {
+                let parts = key.split('_');
+                bracketRounds.leftRounds[parseInt(parts[1])][parseInt(parts[2])][parts[3]] = val;
+            } else if (key.startsWith('right_')) {
+                let parts = key.split('_');
+                bracketRounds.rightRounds[parseInt(parts[1])][parseInt(parts[2])][parts[3]] = val;
+            } else if (key === 'final_p1') bracketRounds.final.p1 = val;
+            else if (key === 'final_p2') bracketRounds.final.p2 = val;
+            else if (key === 'champion') bracketRounds.champion = val;
+        }
+
+        function saveBracket() {
+            renderBracket();
+            if(db) db.collection('tournament').doc('brackets').set({ bracketsByGame });
+        }
+
+        function submitRegistration() {
+            const game = document.getElementById('playerGame').value;
+            const name = document.getElementById('playerName').value.trim();
+            const phone = document.getElementById('playerPhone').value.trim();
+
+            if (!name || !phone) return;
+
+            if (db) {
+                db.collection('participants').add({ name, phone, game, paid: false, date: new Date().toISOString() });
+            }
+
+            const message = encodeURIComponent(`¡Hola! Me acabo de inscribir al Torneo Gamer.\n\n🎮 Torneo: ${game}\n👤 Jugador: ${name}\n📱 WhatsApp: ${phone}\n\nAdjunto mi comprobante de pago por Yape (20 BS).`);
+            window.open(`https://wa.me/${settings.whatsapp}?text=${message}`, '_blank');
+
+            document.getElementById('regForm').reset();
+        }
+
+        function openAdminModal() { document.getElementById('adminModal').classList.remove('hidden'); }
+        function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
+
+        function loginAdmin() {
+            const pass = document.getElementById('adminPassInput').value;
+            if (pass === "MoraLE5yHeNrRY123987PerÑa") {
+                isAdmin = true;
+                document.getElementById('adminLoginForm').classList.add('hidden');
+                document.getElementById('adminControls').classList.remove('hidden');
+                document.getElementById('bracketAdminControls').classList.remove('hidden');
+                document.getElementById('navAdminLabel').innerText = "Admin (Activo)";
+
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+                renderPlayers();
+                renderBracket();
+            } else {
+                alert("Clave incorrecta.");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+            document.getElementById('adminControls').classList.add('hidden');
+            document.getElementById('bracketAdminControls').classList.add('hidden');
+            document.getElementById('navAdminLabel').innerText = "Modo Admin";
+
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+            closeAdminModal();
+            renderPlayers();
+            renderBracket();
+        }
+
+        function saveAdminSettings() {
+            settings.whatsapp = document.getElementById('cfgWhatsapp').value.trim();
+            settings.heroBg = document.getElementById('cfgHeroBg').value.trim();
+            settings.qrImg = document.getElementById('cfgQrImg').value.trim();
+            settings.prize1 = document.getElementById('cfgPrize1').value.trim();
+            settings.prize2 = document.getElementById('cfgPrize2').value.trim();
+
+            if (db) db.collection('tournament').doc('config').set(settings);
+            applySettings();
+            alert("¡Configuración guardada!");
+            closeAdminModal();
+        }
+
+        function addManualPlayer() {
+            const name = document.getElementById('manualName').value.trim();
+            const phone = document.getElementById('manualPhone').value.trim();
+            const game = document.getElementById('manualGame').value;
+            if (!name) return;
+
+            if (db) db.collection('participants').add({ name, phone: phone || "Manual", game, paid: true, date: new Date().toISOString() });
+
+            document.getElementById('manualName').value = '';
+            document.getElementById('manualPhone').value = '';
+        }
+
+        function renderPlayers() {
+            const tbody = document.getElementById('playersTableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('playerCountBadge').innerText = players.length;
+            document.getElementById('emptyPlayersMsg').style.display = players.length === 0 ? 'block' : 'none';
+
+            players.forEach((p, idx) => {
+                let tr = document.createElement('tr');
+                tr.className = "hover:bg-gaming-cardHover/50 transition border-b border-gaming-border/30";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-gray-500">${idx + 1}</td>
+                    <td class="p-4 font-bold text-white">${escapeHtml(p.name)}</td>
+                    <td class="p-4 text-xs text-gaming-neon font-semibold">${escapeHtml(p.game || "Mobile Legends")}</td>
+                    <td class="p-4 text-xs text-gray-400">${escapeHtml(p.phone)}</td>
+                    <td class="p-4">
+                        <span class="text-xs px-3 py-1 rounded-full font-bold ${p.paid ? 'bg-gaming-darkGreen text-gaming-neon border border-gaming-neon/40' : 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/40'}">
+                            ${p.paid ? '✓ Pagado' : '⏳ Pendiente'}
+                        </span>
+                    </td>
+                    ${isAdmin ? `
+                        <td class="p-4 text-right space-x-2">
+                            <button onclick="togglePayment('${p.id}', ${!p.paid})" class="text-xs px-2.5 py-1 rounded-lg font-bold bg-gaming-border text-white hover:bg-gaming-neon hover:text-black transition">
+                                ${p.paid ? 'Marcar Pendiente' : 'Aprobar Pago'}
+                            </button>
+                            <button onclick="deletePlayer('${p.id}')" class="text-xs px-2 py-1 rounded-lg text-red-400 hover:bg-red-500/20 transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    ` : ''}
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function togglePayment(id, paid) { if(db) db.collection('participants').doc(id).update({ paid }); }
+        function deletePlayer(id) { if(confirm("¿Eliminar jugador?") && db) db.collection('participants').doc(id).delete(); }
+
+        function openPrizeModal(type) {
+            const is1 = type === '1st';
+            document.getElementById('prizeModalTitle').innerText = is1
+                ? "1er Lugar (Mobile Legends): Boleto al Cine"
+                : "2do Lugar (Left 4 Dead): Boleto al Cine";
+            document.getElementById('prizeModalContent').innerText = is1 ? settings.prize1 : settings.prize2;
+
+            const icon = document.getElementById('prizeModalIcon');
+            icon.className = `w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl ${is1 ? 'bg-yellow-500/20 text-yellow-400' : 'bg-slate-400/20 text-slate-300'}`;
+            icon.innerHTML = `<i class="fa-solid ${is1 ? 'fa-trophy' : 'fa-medal'}"></i>`;
+
+            document.getElementById('prizeModal').classList.remove('hidden');
+        }
+        function closePrizeModal() { document.getElementById('prizeModal').classList.add('hidden'); }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>
